@@ -1,0 +1,46 @@
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.category-item {
+  font-size: 14px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: #1f2937; 
+}
+
+.category-item:hover {
+  background: rgba(2, 160, 128, 0.06); 
+  border-radius: 9999px;
+}
+
+
+@media (max-width: 767px) {
+  nav {
+    justify-content: flex-start;
+  }
+
+  .category-item {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+}
+
+
+.sub-lists {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+
+@media (max-width: 420px) {
+  input {
+    font-size: 14px;
+  }
+}
