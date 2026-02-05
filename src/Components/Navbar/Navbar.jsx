@@ -13,7 +13,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 
 
-const Navbar = ({ toggleModal, toggleModalSell, setSearchQuery, setSelectedCategory }) => {
+const Navbar = ({ toggleModal, toggleModalSell, setSearchQuery, setSelectedCategory }) =>  {
     const [user] = useAuthState(auth);
     const navigate = useNavigate();
     const [showDropdown, setShowDropdown] = useState(false);

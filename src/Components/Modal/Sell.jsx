@@ -43,10 +43,10 @@ const Sell = (props) => {
     typeof toggleModal === "function"
       ? toggleModal
       : typeof toggleModalSell === "function"
-      ? toggleModalSell
-      : typeof onClose === "function"
-      ? onClose
-      : null;
+        ? toggleModalSell
+        : typeof onClose === "function"
+          ? onClose
+          : null;
 
   const safeClose = (e) => {
     if (e && typeof e.stopPropagation === "function") e.stopPropagation();
@@ -77,6 +77,7 @@ const Sell = (props) => {
   const [kmRun, setKmRun] = useState("");
   const [isAutomatic, setIsAutomatic] = useState("");
   const [images, setImages] = useState([]);
+  const [errors, setErrors] = useState({});
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -144,6 +145,37 @@ const Sell = (props) => {
     setImages([]);
   };
 
+  const validate = () => {
+    const newErrors = {};
+
+    if (!title.trim()) {
+      newErrors.title = "Title is required";
+    } else if (title.length < 3) {
+      newErrors.title = "Title must be at least 3 characters";
+    }
+
+    if (!category) newErrors.category = "Category is required";
+    if (!condition) newErrors.condition = "Condition is required";
+    if (!location) newErrors.location = "Location is required";
+
+    if (!price) {
+      newErrors.price = "Price is required";
+    } else if (Number(price) <= 0) {
+      newErrors.price = "Price must be greater than 0";
+    }
+
+    if (!description.trim()) {
+      newErrors.description = "Description is required";
+    } else if (description.length < 10) {
+      newErrors.description = "Description must be at least 10 characters";
+    }
+
+    if (!postedDate) newErrors.postedDate = "Posted Date is required";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -167,16 +199,7 @@ const Sell = (props) => {
       }
     }
 
-    if (
-      !title ||
-      !category ||
-      !location ||
-      !condition ||
-      !price ||
-      !description ||
-      !postedDate
-    ) {
-      alert("All required fields must be filled");
+    if (!validate()) {
       setSubmitting(false);
       return;
     }
@@ -271,12 +294,19 @@ const Sell = (props) => {
               <label className="text-sm text-gray-600">Ad Title *</label>
               <input
                 type="text"
-                className="w-full p-3 border border-gray-300 rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none transition-all bg-white"
+                className={`w-full p-3 border ${errors.title ? "border-red-500" : "border-gray-300"
+                  } rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none transition-all bg-white`}
                 placeholder="Mention the key features of your item (e.g. brand, model, age, type)"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (errors.title) setErrors({ ...errors, title: "" });
+                }}
                 maxLength={70}
               />
+              {errors.title && (
+                <span className="text-red-500 text-xs">{errors.title}</span>
+              )}
               <div className="flex justify-between text-xs text-gray-500">
                 <span>
                   Mention the key features of your item (e.g. brand, model, age,
@@ -290,12 +320,22 @@ const Sell = (props) => {
               <label className="text-sm text-gray-600">Description *</label>
               <textarea
                 rows="4"
-                className="w-full p-3 border border-gray-300 rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none transition-all resize-none bg-white"
+                className={`w-full p-3 border ${errors.description ? "border-red-500" : "border-gray-300"
+                  } rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none transition-all resize-none bg-white`}
                 placeholder="Include condition, features and reason for selling"
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  if (errors.description)
+                    setErrors({ ...errors, description: "" });
+                }}
                 maxLength={4096}
               ></textarea>
+              {errors.description && (
+                <span className="text-red-500 text-xs">
+                  {errors.description}
+                </span>
+              )}
               <div className="flex justify-between text-xs text-gray-500">
                 <span>Include condition, features and reason for selling</span>
                 <span>{description.length} / 4096</span>
@@ -312,12 +352,19 @@ const Sell = (props) => {
                 <span className="absolute left-3 top-3 text-gray-500">₹</span>
                 <input
                   type="number"
-                  className="w-full pl-8 p-3 border border-gray-300 rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none transition-all bg-white"
+                  className={`w-full pl-8 p-3 border ${errors.price ? "border-red-500" : "border-gray-300"
+                    } rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none transition-all bg-white`}
                   placeholder="Amount"
                   value={price}
-                  onChange={(e) => setPrice(e.target.value)}
+                  onChange={(e) => {
+                    setPrice(e.target.value);
+                    if (errors.price) setErrors({ ...errors, price: "" });
+                  }}
                 />
               </div>
+              {errors.price && (
+                <span className="text-red-500 text-xs">{errors.price}</span>
+              )}
             </div>
           </div>
 
@@ -378,9 +425,13 @@ const Sell = (props) => {
               <div className="space-y-1">
                 <label className="text-sm text-gray-600">Category *</label>
                 <select
-                  className="w-full p-3 border border-gray-300 rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none bg-white"
+                  className={`w-full p-3 border ${errors.category ? "border-red-500" : "border-gray-300"
+                    } rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none bg-white`}
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  onChange={(e) => {
+                    setCategory(e.target.value);
+                    if (errors.category) setErrors({ ...errors, category: "" });
+                  }}
                 >
                   <option value="">Select Category</option>
                   {categories.map((cat) => (
@@ -389,14 +440,24 @@ const Sell = (props) => {
                     </option>
                   ))}
                 </select>
+                {errors.category && (
+                  <span className="text-red-500 text-xs">
+                    {errors.category}
+                  </span>
+                )}
               </div>
 
               <div className="space-y-1">
                 <label className="text-sm text-gray-600">Condition *</label>
                 <select
-                  className="w-full p-3 border border-gray-300 rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none bg-white"
+                  className={`w-full p-3 border ${errors.condition ? "border-red-500" : "border-gray-300"
+                    } rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none bg-white`}
                   value={condition}
-                  onChange={(e) => setCondition(e.target.value)}
+                  onChange={(e) => {
+                    setCondition(e.target.value);
+                    if (errors.condition)
+                      setErrors({ ...errors, condition: "" });
+                  }}
                 >
                   <option value="">Select Condition</option>
                   {conditions.map((cond) => (
@@ -405,14 +466,23 @@ const Sell = (props) => {
                     </option>
                   ))}
                 </select>
+                {errors.condition && (
+                  <span className="text-red-500 text-xs">
+                    {errors.condition}
+                  </span>
+                )}
               </div>
 
               <div className="space-y-1">
                 <label className="text-sm text-gray-600">Location *</label>
                 <select
-                  className="w-full p-3 border border-gray-300 rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none bg-white"
+                  className={`w-full p-3 border ${errors.location ? "border-red-500" : "border-gray-300"
+                    } rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none bg-white`}
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    if (errors.location) setErrors({ ...errors, location: "" });
+                  }}
                 >
                   <option value="">Select Location</option>
                   {locations.map((loc) => (
@@ -421,16 +491,31 @@ const Sell = (props) => {
                     </option>
                   ))}
                 </select>
+                {errors.location && (
+                  <span className="text-red-500 text-xs">
+                    {errors.location}
+                  </span>
+                )}
               </div>
 
               <div className="space-y-1">
                 <label className="text-sm text-gray-600">Posted Date *</label>
                 <input
                   type="date"
-                  className="w-full p-3 border border-gray-300 rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none bg-white"
+                  className={`w-full p-3 border ${errors.postedDate ? "border-red-500" : "border-gray-300"
+                    } rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none bg-white`}
                   value={postedDate}
-                  onChange={(e) => setPostedDate(e.target.value)}
+                  onChange={(e) => {
+                    setPostedDate(e.target.value);
+                    if (errors.postedDate)
+                      setErrors({ ...errors, postedDate: "" });
+                  }}
                 />
+                {errors.postedDate && (
+                  <span className="text-red-500 text-xs">
+                    {errors.postedDate}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -493,10 +578,12 @@ const Sell = (props) => {
                 <img src={loading} className="w-16" alt="loading" />
               </div>
             ) : (
-              <button type="submit" className="w-full p-3 bg-[#002f34] text-white font-bold rounded">
-  {mode === "edit" ? "Update Ad" : "Post Now"}
-</button>
-
+              <button
+                type="submit"
+                className="w-full p-3 bg-[#002f34] text-white font-bold rounded"
+              >
+                {mode === "edit" ? "Update Ad" : "Post Now"}
+              </button>
             )}
           </div>
         </form>
